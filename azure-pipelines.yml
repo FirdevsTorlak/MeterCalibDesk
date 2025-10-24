@@ -1,0 +1,32 @@
+# Azure DevOps CI (sample)
+trigger:
+- main
+
+pool:
+  vmImage: windows-latest
+
+steps:
+- task: UseDotNet@2
+  inputs:
+    packageType: sdk
+    version: 8.0.x
+
+- script: dotnet restore
+  displayName: Restore
+
+- script: dotnet build --configuration Release --no-restore
+  displayName: Build
+
+- script: dotnet test --configuration Release --no-build --logger trx --results-directory $(Build.SourcesDirectory)/TestResults
+  displayName: Test
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: VSTest
+    testResultsFiles: TestResults/*.trx
+  condition: succeededOrFailed()
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: 'src/MeterCalibDesk.UI/bin/Release'
+    ArtifactName: 'drop'

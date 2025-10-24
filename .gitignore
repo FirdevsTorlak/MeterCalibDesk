@@ -1,0 +1,35 @@
+# Build outputs
+bin/
+obj/
+TestResults/
+artifacts/
+evidence/
+
+# VS / VS Code / JetBrains
+.vs/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+
+# User-specific / temp
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.log
+
+# Publish profiles & local settings
+**/Properties/PublishProfiles/
+**/appsettings.*.local.json
+
+# OS junk
+.DS_Store
+Thumbs.db
