@@ -1,44 +1,41 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
 
 jobs:
   build-test:
     runs-on: windows-latest
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
-
-      - name: Cache NuGet
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
+          dotnet-version: 8.0.x
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore MeterCalibDesk.sln
 
       - name: Build (Release)
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build MeterCalibDesk.sln -c Release --no-restore
 
       - name: Test (Release)
-        run: dotnet test --configuration Release --no-build --logger trx --results-directory TestResults
+        run: dotnet test tests/MeterCalibDesk.Tests/MeterCalibDesk.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
         if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: TestResults
           path: TestResults/*.trx
 
-      - name: Publish UI (artifact)
-        run: dotnet publish src/MeterCalibDesk.UI -c Release -r win-x64 --self-contained false -o publish
-      - uses: actions/upload-artifact@v4
+      - name: Publish UI (win-x64)
+        run: dotnet publish src/MeterCalibDesk.UI/MeterCalibDesk.UI.csproj -c Release -r win-x64 --self-contained false -o publish
+
+      - name: Upload App Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: MeterCalibDesk.UI-publish
           path: publish/**
